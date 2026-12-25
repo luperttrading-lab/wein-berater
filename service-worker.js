@@ -1,5 +1,5 @@
-/* Wein-Berater Service Worker — wein-berater-v5_78 */
-const CACHE = "wein-berater-v5_78";
+/* Wein-Berater Service Worker — wein-berater-v5_79 */
+const CACHE = "wein-berater-v5_79";
 const ASSETS = [
   "./",
   "./index.html",
@@ -146,6 +146,35 @@ const ASSETS = [
   "aromen/weisser_Pfeffer.png",
   "aromen/weisser_Pfirsich.png"
 ];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener("fetch", (e) => { if (e.request.method !== "GET") return; e.respondWith(caches.match(e.request).then((hit) => { const net = fetch(e.request).then((res) => { if (res && res.status === 200 && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return res; }).catch(() => hit); return hit || net; })); });
+/* Der Speicher gehört allen Apps unter derselben Adresse gemeinsam (auch dem Temperaturplaner):
+   nur eigene alte Stände löschen. */
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("wein-berater-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request, url = new URL(req.url), pfad = url.pathname;
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  if (pfad.includes("/temperaturplaner/") || pfad.endsWith("/version.json")) return;   // eigene App bzw. immer frisch
+  e.respondWith(/\.png$/.test(pfad) ? bild(req) : netzZuerst(e, req));
+});
+
+/* Bilder ändern sich nicht: Speicher zuerst. */
+async function bild(req) {
+  const hit = await caches.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) { const c = await caches.open(CACHE); await c.put(req, res.clone()); }
+  return res;
+}
+
+/* Seite: Netz zuerst, damit neue Fassungen sofort ankommen. Ohne Netz oder nach 3 Sekunden
+   Warten (schlechter Empfang, Weinkeller) springt der Speicher ein; das Netz füllt ihn dann im Hintergrund. */
+function netzZuerst(e, req) {
+  const netz = fetch(req.url, { cache: "no-cache", credentials: "same-origin" });
+  e.waitUntil(netz.then((res) => { if (!res.ok) return; const kopie = res.clone(); return caches.open(CACHE).then((c) => c.put(req, kopie)); }).catch(() => {}));
+  const speicher = () => caches.match(req).then((hit) => hit || (req.mode === "navigate" ? caches.match("./index.html") : undefined));
+  return new Promise((ok, fehler) => {
+    const uhr = setTimeout(() => speicher().then((hit) => { if (hit) ok(hit); }), 3000);
+    netz.then((res) => { clearTimeout(uhr); ok(res); }, (err) => { clearTimeout(uhr); speicher().then((hit) => (hit ? ok(hit) : fehler(err))); });
+  });
+}

@@ -12,3 +12,12 @@ Unter jede Antwort genau eine Kostenzeile:
 
 Optionen: `-v` zeigt Summen je Tag und Modell, `--ttl5` rechnet mit dem
 Fünf-Minuten-Cachepreis statt dem Stundencache.
+
+## Speisen-Liste und Version
+
+- `const SPEISEN` in `index.html` wird erzeugt, nicht von Hand geändert. Quelle ist das Buch-Repo:
+  `python3 skripte/app_speisen.py <Pfad>/index.html` in `wein-buch` (mit `--pruefen` nur vergleichen).
+- Version an allen Stellen setzen: `python3 tools/version.py 5.80` (Titel, Startseite, `APP_VERSION`, `version.json`,
+  Service Worker). Ohne Zahl prüft das Skript nur, ob alle Stellen gleich sind.
+- Unter derselben Adresse laufen mehrere Apps mit gemeinsamem Speicher: im Service Worker nur Caches mit dem eigenen
+  Namensanfang löschen.
