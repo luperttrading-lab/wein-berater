@@ -1,5 +1,5 @@
-/* Wein-Berater Service Worker — wein-berater-v5_85 */
-const CACHE = "wein-berater-v5_85";
+/* Wein-Berater Service Worker — wein-berater-v5_86 */
+const CACHE = "wein-berater-v5_86";
 const ASSETS = [
   "./",
   "./index.html",
