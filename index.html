@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>Wein-Berater v5.81 — Finde deinen Lieblingswein</title>
+<title>Wein-Berater v5.82 — Finde deinen Lieblingswein</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -831,7 +831,7 @@ body::before{
         <span class="card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
     </div>
-    <div class="appver"><button type="button" id="appver" aria-label="Nach neuer Version suchen">Wein-Berater · v5.81</button></div>
+    <div class="appver"><button type="button" id="appver" aria-label="Nach neuer Version suchen">Wein-Berater · v5.82</button></div>
   </section>
 
   <section class="screen" id="screen-nachschlagen">
@@ -4271,12 +4271,24 @@ function browseFilter(){
   });
   const listEl = $("browse-list");
   if(!listEl) return;
+  // Gesuchter Wein als eigene Karte, führt direkt auf seine Seite. Nicht, wenn der Eintrag selbst der Wein ist (Vinho Verde).
+  const chevR = '<svg class="runner-chev nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+  const mitKarte = etikett.gebiete.filter(h=> !HERKUNFT[h].sorten.some(so=> WEIN_AUS[so]));
+  const inFarbe = (h,t)=> HERKUNFT[h].sorten.some(so=> DATA[t].grapes.some(g=> g.name===so));
+  const weinKarte = h=> `<div class="runner browse-wein" data-herk="${h}">
+      <button class="runner-head" type="button">
+        <span class="runner-main"><span class="art art-wein">Wein</span><span class="rn">${h}</span>${HERKUNFT[h].note ? `<span class="rt">${HERKUNFT[h].note}</span>` : ""}<span class="rn-sorte">${herkRebsorten(h)}</span></span>
+        <span class="lookup-land">${HERKUNFT[h].land}</span>
+        ${chevR}
+      </button>
+    </div>`;
+  const karten = mitKarte.filter(h=> inFarbe(h,type));
   // Andere Weinfarbe: ohne eigenen Treffer alles, sonst nur Sorten desselben Gebiets (Burgund, Champagne)
   const andere = [];
   if(qn.length >= 3) Object.keys(DATA).filter(t=> t!==type).forEach(t=>{
     const hits = DATA[t].grapes.filter(g=> rows.length ? (etikett.je[g.name] && etikett.je[g.name].gebiet) : treffer(g) !== null);
     if(!hits.length) return;
-    andere.push(`<p class="browse-andere">Gefunden bei ${FARBE[t]}</p>` + hits.map(g=>{
+    andere.push(`<p class="browse-andere">Gefunden bei ${FARBE[t]}</p>` + mitKarte.filter(h=> !karten.includes(h) && inFarbe(h,t)).map(weinKarte).join("") + hits.map(g=>{
       const weg = treffer(g);
       return `<div class="runner browse-item andere-farbe" data-name="${g.name}">
       <button class="runner-head" type="button">
@@ -4287,10 +4299,15 @@ function browseFilter(){
     </div>`; }).join(""));
   });
   const gebiet = etikett.gebiete.length === 1 ? etikett.gebiete[0] : null;
-  const hinweis = gebiet && HERKUNFT[gebiet].note ? `<p class="browse-note"><b>${gebiet}:</b> ${HERKUNFT[gebiet].note}</p>` : "";
+  const hinweis = gebiet && !mitKarte.includes(gebiet) && HERKUNFT[gebiet].note ? `<p class="browse-note"><b>${gebiet}:</b> ${HERKUNFT[gebiet].note}</p>` : "";
   const leer = rows.length ? "" : `<p class="browse-empty">${andere.length ? `Bei ${FARBE[type]} nichts gefunden.` : "Keine Sorte gefunden."}</p>`;
-  listEl.innerHTML = hinweis + rows.join("") + leer + andere.join("");
+  listEl.innerHTML = hinweis + karten.map(weinKarte).join("") + rows.join("") + leer + andere.join("");
   listEl.querySelectorAll(".browse-item .runner-head").forEach(h=> h.addEventListener("click", ()=> gotoWein(h.parentElement.dataset.name, {kind:'browse', type})));
+  listEl.querySelectorAll(".browse-wein .runner-head").forEach(b=> b.addEventListener("click", ()=>{
+    const h = b.parentElement.dataset.herk, y = window.scrollY;
+    showHerkunftResult(h, Math.max(0, HERKUNFT[h].sorten.findIndex(so=> DATA[type].grapes.some(g=> g.name===so))), {browse:type, y});
+    showScreen("screen-herkunft");
+  }));
 }
 
 function renderBrowse(){
@@ -4348,6 +4365,11 @@ function zumPortraet(from){
   renderWein(f.g); showScreen("screen-wein", true);
   window.scrollTo({top: from.y || 0, behavior:"auto"});
 }
+function zurListe(from){
+  state.type = from.browse; document.body.dataset.type = from.browse;
+  showScreen("screen-browse", true);
+  window.scrollTo({top: from.y || 0, behavior:"auto"});
+}
 function showHerkunftResult(name, idx, from){
   const h = HERKUNFT[name]; if(!h) return;
   idx = idx || 0;
@@ -4362,12 +4384,12 @@ function showHerkunftResult(name, idx, from){
     ? `<p class="hb-arrow">${h.note}</p><p class="hb-arrow">${h.sorten.length>1 ? "<b>Rebsorten:</b> tippe eine an" : herkRebsorten(name)}</p>`
     : `<p class="hb-arrow">${herkRebsorten(name)}</p>`;
   const detail = found ? grapeDetail(found.g, true) : `<p class="rb-desc">Sorte nicht gefunden.</p>`;
-  const fromNach = (from === "nachschlagen"), vonWein = from && from.wein;
+  const fromNach = (from === "nachschlagen"), vonWein = from && from.wein, vonListe = from && from.browse;
   $("herkunft-body").innerHTML = `
-    <div class="browse-head"><button class="btn-back" id="herk-back2" type="button">${HERK_CHEV} ${fromNach ? "Nachschlagen" : vonWein ? "Zu " + vonWein : "Herkunft"}</button></div>
+    <div class="browse-head"><button class="btn-back" id="herk-back2" type="button">${HERK_CHEV} ${fromNach ? "Nachschlagen" : vonWein ? "Zu " + vonWein : vonListe ? "Zur Übersicht" : "Herkunft"}</button></div>
     <div class="herk-banner"><span class="art art-wein">Wein</span><h2 class="hb-name">${name}</h2>${sub}${pick}${namensZeile(name)}</div>
     <div class="runner browse-item open"><div class="runner-body">${detail}</div></div>`;
-  $("herk-back2").addEventListener("click", fromNach ? (()=> showScreen("screen-nachschlagen")) : vonWein ? (()=> zumPortraet(from)) : buildHerkunft);
+  $("herk-back2").addEventListener("click", fromNach ? (()=> showScreen("screen-nachschlagen")) : vonWein ? (()=> zumPortraet(from)) : vonListe ? (()=> zurListe(from)) : buildHerkunft);
   $("herkunft-body").querySelectorAll(".herk-pick-chip").forEach(b=>
     b.addEventListener("click", ()=> showHerkunftResult(name, +b.dataset.idx, from)));
   window.scrollTo({top:0});
@@ -5594,7 +5616,7 @@ init();
 </script>
 <div class="update" id="update" role="status" hidden><span id="update-text"></span><button type="button" id="update-go">Jetzt laden</button></div>
 <script>
-const APP_VERSION = '5.81';
+const APP_VERSION = '5.82';
 /* Updates: version.json ist die billige Anfrage (rund 20 Byte). Weicht sie ab, bestätigt erst die index.html selbst,
    dass die neue Fassung wirklich ausgeliefert wird. Von allein neu geladen wird nur auf der Startseite und nur einmal
    je Fassung, sonst wären Quiz-Antworten weg. */
