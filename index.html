@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>Wein-Berater v5.80 — Finde deinen Lieblingswein</title>
+<title>Wein-Berater v5.81 — Finde deinen Lieblingswein</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -201,6 +201,12 @@ body::before{
 .herk-banner{background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;padding:15px 17px;margin-bottom:18px;}
 .herk-banner .hb-name{font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;color:var(--text);}
 .herk-banner .hb-arrow{font-size:14px;color:var(--muted);margin:0;}
+.wein-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;}
+.wein-links .lab{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line-strong);border-radius:5px;padding:1px 6px;margin-right:2px;}
+.wein-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px 0 15px;font:600 14.5px 'Hanken Grotesk',sans-serif;color:var(--accent);background:var(--panel);border:1px solid var(--line-strong);border-radius:999px;cursor:pointer;text-align:left;}
+.wein-link svg{width:14px;height:14px;flex:none;}
+.wein-ohne{font-size:14px;color:var(--text);}
+.wein-kopf .herk-name{margin-top:14px;border-bottom:1px solid var(--line);}
 .herk-name{border-top:1px solid var(--line);margin-top:13px;}
 .herk-name summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--accent);-webkit-tap-highlight-color:transparent;}
 .herk-name summary::-webkit-details-marker{display:none;}
@@ -825,7 +831,7 @@ body::before{
         <span class="card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
     </div>
-    <div class="appver"><button type="button" id="appver" aria-label="Nach neuer Version suchen">Wein-Berater · v5.80</button></div>
+    <div class="appver"><button type="button" id="appver" aria-label="Nach neuer Version suchen">Wein-Berater · v5.81</button></div>
   </section>
 
   <section class="screen" id="screen-nachschlagen">
@@ -1074,7 +1080,7 @@ const BSP_INFO = {
   "Vino Nobile": "Der edle Wein von Montepulciano (der Stadt, nicht der Traube): Sangiovese-basiert, zwischen Chianti und Brunello positioniert — oft ein Geheimtipp fürs Geld.",
   "Barolo": "Italiens Königswein aus den Langhe-Hügeln des Piemont: 100 % Nebbiolo, mindestens 38 Monate gereift. Gewaltig in Tannin und Säure, mit Rosen- und Teerduft — gemacht für Jahrzehnte.",
   "Barbaresco": "Barolos elegantere Schwester aus den Nachbarhügeln: ebenfalls reiner Nebbiolo, etwas früher zugänglich und feiner gewoben — keineswegs der kleinere Wein.",
-  "Châteauneuf-du-Pape": "Die berühmteste Appellation der südlichen Rhône, einst Sitz der Päpste: Grenache-geführte Cuvées (bis 13 Sorten erlaubt), warm, würzig und kraftvoll.",
+  "Châteauneuf-du-Pape": "Die berühmteste Appellation der südlichen Rhône, benannt nach der Burg der Päpste von Avignon: Grenache-geführte Cuvées (bis 13 Sorten erlaubt), warm, würzig und kraftvoll.",
   "Priorat": "Kataloniens Schiefer-Steillagen mit alten Garnacha- und Cariñena-Reben: konzentrierte, mineralische Kraftpakete — neben Rioja Spaniens einzige DOCa-Spitzenregion.",
   "Côtes du Rhône": "Die große Basis-Appellation der Rhône: Grenache-geprägte, warme und würzige Alltagsweine — eines der besten Preis-Leistungs-Verhältnisse Frankreichs.",
   "California Zinfandel": "Kaliforniens eigene Identität, teils von über 100-jährigen Reben (Old Vine): üppige Brombeermarmelade, Pfeffer und ordentlich Alkohol — hedonistisch pur.",
@@ -1227,8 +1233,28 @@ const GLOSSAR = [{"t":"Abgang","d":"Wie lange der Geschmack nachklingt, nachdem 
 const HERKUNFT = {"Bordeaux": {"land": "Frankreich", "sorten": ["Cabernet Sauvignon", "Merlot", "Cabernet Franc"], "note": "meist ein Cuvée mehrerer Sorten"}, "Burgund (Bourgogne)": {"land": "Frankreich", "sorten": ["Spätburgunder", "Chardonnay"], "note": "rot = Spätburgunder, weiß = Chardonnay"}, "Champagne": {"land": "Frankreich", "sorten": ["Chardonnay", "Spätburgunder", "Schwarzriesling"], "note": "Schaumwein aus drei Sorten"}, "Beaujolais": {"land": "Frankreich", "sorten": ["Gamay"]}, "Châteauneuf-du-Pape": {"land": "Frankreich", "sorten": ["Grenache"], "note": "Grenache-betonter Cuvée"}, "Sancerre": {"land": "Frankreich", "sorten": ["Sauvignon Blanc"]}, "Chablis": {"land": "Frankreich", "sorten": ["Chardonnay"]}, "Cahors": {"land": "Frankreich", "sorten": ["Malbec"]}, "Chianti": {"land": "Italien", "sorten": ["Sangiovese"]}, "Barolo": {"land": "Italien", "sorten": ["Nebbiolo"]}, "Barbaresco": {"land": "Italien", "sorten": ["Nebbiolo"]}, "Brunello di Montalcino": {"land": "Italien", "sorten": ["Sangiovese"]}, "Valpolicella": {"land": "Italien", "sorten": ["Corvina"]}, "Soave": {"land": "Italien", "sorten": ["Garganega"]}, "Montepulciano d'Abruzzo": {"land": "Italien", "sorten": ["Montepulciano"]}, "Rioja": {"land": "Spanien", "sorten": ["Tempranillo"]}, "Ribera del Duero": {"land": "Spanien", "sorten": ["Tempranillo"]}, "Priorat": {"land": "Spanien", "sorten": ["Grenache", "Carignan"], "note": "meist ein Cuvée"}, "Douro": {"land": "Portugal", "sorten": ["Touriga Nacional"]}, "Vinho Verde": {"land": "Portugal", "sorten": ["Vinho Verde"]}, "Provence": {"land": "Frankreich", "sorten": ["Provence-Rosé"]}, "Côtes du Rhône": {"land": "Frankreich", "sorten": ["Grenache", "Syrah / Shiraz"], "note": "meist ein Grenache-Syrah-Cuvée"}};
 // Woher der Name kommt: ein Eintrag je Herkunftsname, nur wo es etwas zu erzählen gibt
 const NAMENSGESCHICHTE = {
-  "Barolo": ["Barolo ist ein kleines Dorf im Piemont, südwestlich von Alba. Der Name bedeutet vermutlich „tiefer Ort“, denn das Dorf liegt niedriger als seine Nachbarn.",
-             "Heute dürfen elf Gemeinden ihren Wein so nennen. Weil er am Turiner Königshof beliebt war, heißt er bis heute „König der Weine“."]
+  "Bordeaux": ["Bordeaux ist eine Hafenstadt im Südwesten Frankreichs. In der Antike hieß sie Burdigala. Was dieser Name bedeutet, ist bis heute nicht geklärt.", "1152 heiratete Eleonore von Aquitanien den späteren englischen König Heinrich II. So kam die Gegend unter englische Herrschaft, und der Wein wurde in England berühmt. Roter Bordeaux heißt dort bis heute Claret."],
+  "Burgund (Bourgogne)": ["Der Name kommt von den Burgundern, einem germanischen Volk. Es ließ sich im 5. Jahrhundert in dieser Gegend nieder und gründete dort ein Königreich.", "Bourgogne ist der französische Name dafür. Er steht fast immer auf der Flasche."],
+  "Champagne": ["Der Name geht auf ein lateinisches Wort für offenes, flaches Land zurück. Gemeint sind die weiten Ebenen östlich von Paris.", "In der EU darf nur Schaumwein aus dieser Gegend Champagner heißen."],
+  "Beaujolais": ["Das Gebiet ist nach dem Städtchen Beaujeu benannt. Die Herren von Beaujeu regierten von dort aus im Mittelalter das Land nördlich von Lyon.", "Heute ist der Wein viel bekannter als die Stadt, die ihm den Namen gab."],
+  "Châteauneuf-du-Pape": ["Der Name heißt „das neue Schloss des Papstes“. Im 14. Jahrhundert lebten die Päpste in Avignon, und Johannes XXII. ließ ab 1317 über dem Dorf eine Burg bauen.", "Amtlich heißt der Ort erst seit 1893 so. Vorher hieß er Châteauneuf-Calcernier, nach dem Kalk, der dort gebrannt wurde."],
+  "Sancerre": ["Sancerre ist eine kleine Stadt auf einem Hügel über der Loire. Der Name geht vermutlich auf den heiligen Satyrus zurück: Im 11. Jahrhundert hieß der Ort „castrum Sancti Satyri“, Burg des heiligen Satyrus.", "Derselbe Heilige steckt im Namen des Nachbarorts Saint-Satur."],
+  "Chablis": ["Chablis ist eine kleine Stadt im Norden von Burgund. Woher ihr Name kommt, ist nicht gesichert.", "Groß gemacht haben den Wein die Mönche der Abtei Pontigny. Sie bauten hier schon im 12. Jahrhundert Reben an und brachten vermutlich auch den Chardonnay mit."],
+  "Cahors": ["Cahors ist eine Stadt im Südwesten Frankreichs, in einer Schleife des Flusses Lot. Der Name erinnert an die Cadurker, einen gallischen Stamm, der dort lebte.", "Der Wein ist auch als „schwarzer Wein von Cahors“ bekannt, weil er so dunkel ist."],
+  "Chianti": ["Chianti heißt das Hügelland zwischen Florenz und Siena. Der Name ist vermutlich etruskisch und geht vielleicht auf den Personennamen „Clante“ zurück.", "Zum schwarzen Hahn auf dem Chianti Classico gehört eine Legende: Je ein Reiter aus Florenz und Siena sollte beim ersten Hahnenschrei losreiten, und wo sie sich trafen, war die Grenze. Der hungrige schwarze Hahn aus Florenz krähte zuerst."],
+  "Barolo": ["Barolo ist ein kleines Dorf im Piemont, südwestlich von Alba. Der Name bedeutet vermutlich „tiefer Ort“, denn das Dorf liegt niedriger als seine Nachbarn.", "Heute dürfen elf Gemeinden ihren Wein so nennen. Weil er am Turiner Königshof beliebt war, heißt er bis heute „König der Weine“."],
+  "Barbaresco": ["Barbaresco ist ein kleines Dorf im Piemont, nicht weit von Barolo. Der Name wird meist auf „barbarica silva“ zurückgeführt, lateinisch für „Wald der Barbaren“. Gesichert ist das nicht.", "Einen eigenen Namen hat der Wein seit 1894. Damals gründete Domizio Cavazza mit neun Winzern eine Genossenschaft. Vorher gingen die Trauben meist an Barolo-Erzeuger."],
+  "Brunello di Montalcino": ["Brunello bedeutet etwa „der kleine Braune“. So nannten die Leute in Montalcino, einer Stadt in der Toskana, ihre dunkle Traube.", "Lange hielt man sie für eine eigene Rebsorte. 1879 stellte eine Kommission aus Siena fest, dass es Sangiovese ist."],
+  "Valpolicella": ["Valpolicella ist eine Hügellandschaft nördlich von Verona. Oft heißt es, der Name bedeute „Tal der vielen Keller“. Das klingt schön, ist aber umstritten.", "Wahrscheinlicher ist eine Herkunft von „vallis pulicellae“, also etwa „Tal der Flussablagerungen“."],
+  "Soave": ["Soave heißt auf Italienisch „mild“, doch daher kommt der Name wohl nicht. Der Wein ist nach dem Städtchen Soave bei Verona benannt.", "Dessen Name geht vermutlich auf die Sueben zurück, ein germanisches Volk, das im 6. Jahrhundert mit den Langobarden nach Italien kam. Auch die Schwaben haben ihren Namen von den Sueben."],
+  "Montepulciano d'Abruzzo": ["Montepulciano ist hier die Rebsorte, und die Abruzzen sind die Gegend an der Adria, aus der der Wein kommt.", "In der Toskana gibt es auch eine Stadt namens Montepulciano. Ihr berühmter Wein, der Vino Nobile, wird aber überwiegend aus Sangiovese gemacht. Warum die Traube wie die Stadt heißt, ist nicht geklärt."],
+  "Rioja": ["Der Name wird meist auf den kleinen Fluss Oja zurückgeführt, spanisch „Río Oja“. Schon in einer Urkunde von 1082 steht „Rivo de Ogga“.", "Ganz sicher ist das nicht. Es gibt auch andere Deutungen, zum Beispiel eine baskische."],
+  "Ribera del Duero": ["Der Name heißt „Ufer des Duero“. Die Weinberge liegen entlang dieses Flusses auf der Hochebene Nordspaniens.", "Derselbe Fluss heißt in Portugal Douro. Dort wachsen die Trauben für den Portwein."],
+  "Priorat": ["Der Name kommt von einem Kloster. Im 12. Jahrhundert gründeten Kartäusermönche hier Scala Dei, die „Leiter Gottes“. Priorat nennt man das Gebiet eines Priors, also des Klostervorstehers.", "Der Legende nach sah ein Hirte an dieser Stelle Engel auf einer Leiter in den Himmel steigen. Die Mönche brachten auch den Weinbau mit."],
+  "Douro": ["Der Wein heißt nach dem Fluss Douro, an dessen steilen Hängen er wächst. Oft hört man, der Name bedeute „aus Gold“, aber das ist eine Volksdeutung. Wahrscheinlicher ist ein viel älterer, vielleicht keltischer Ursprung.", "Schon 1756 wurden die Grenzen des Weingebiets amtlich festgelegt, so früh wie kaum irgendwo sonst."],
+  "Vinho Verde": ["Der Name heißt „grüner Wein“, gemeint ist aber nicht die Farbe im Glas. Es gibt ihn auch in Rot und Rosé.", "Für den Namen gibt es zwei Erklärungen: die grüne Landschaft im Nordwesten Portugals und die Jugend des Weins, der meist frisch getrunken wird."],
+  "Provence": ["Der Name kommt vom lateinischen „provincia“. Die Gegend war die erste römische Provinz jenseits der Alpen, und die Römer nannten sie oft einfach „unsere Provinz“.", "Daraus wurde über die Jahrhunderte Provence."],
+  "Côtes du Rhône": ["Der Name heißt „Hänge der Rhône“. Gemeint sind die Weinberge entlang des Flusses.", "Schon 1737 gab es eine königliche Anordnung: Fässer aus der Gegend um Roquemaure mussten die Buchstaben C.D.R. tragen."]
 };
 const HERK_ORDER = ["Frankreich", "Italien", "Spanien", "Portugal"];
 function findGrape(name){
@@ -3864,11 +3890,27 @@ function weinNamen(g){
   });
   return n;
 }
+function namensZeile(h){
+  const sage = NAMENSGESCHICHTE[h];
+  return sage ? `<details class="herk-name"><summary>Woher der Name kommt<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>${sage.map(t=>`<p>${t}</p>`).join("")}</details>` : "";
+}
+// Portraet: Weine mit eigener Seite als Knopf, uebrige Namen als Text
+function weinKnoepfe(g){
+  const n = weinNamen(g); if(!n.length) return "";
+  const seite = x=> Object.keys(HERKUNFT).find(h=> h.replace(/ \(.*\)$/,"")===x);
+  const mit = n.filter(seite), ohne = n.filter(x=> !seite(x));
+  return `<div class="wein-links"><span class="lab">Wein</span>${mit.map(x=>`<button class="wein-link" type="button" data-herk="${seite(x)}">${x}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>`).join("")}${ohne.length ? `<span class="wein-ohne">${ohne.join(", ")}</span>` : ""}</div>`;
+}
+// Eintrag ist selbst der Wein eines Herkunftsnamens (Vinho Verde, Provence-Rosé)
+function eigeneHerkunft(g){ return WEIN_AUS[g.name] ? Object.keys(HERKUNFT).find(h=> HERKUNFT[h].sorten.includes(g.name)) : null; }
+function rebsortenZeile(g){
+  const aus = WEIN_AUS[g.name];
+  return aus ? `<span class="rn-sorte"><b>Rebsorte${/,/.test(aus)?"n":""}:</b> ${aus}</span>` : "";
+}
 function zusatzZeilen(g, treffer){
   const such = (treffer||[]).map(h=> h.replace(/ \(Bourgogne\)$/,""));
   const alle = such.concat(weinNamen(g).filter(n=> !such.includes(n)));
-  const aus = WEIN_AUS[g.name];
-  return (aus ? `<span class="rn-sorte"><b>Rebsorte${/,/.test(aus)?"n":""}:</b> ${aus}</span>` : "")
+  return rebsortenZeile(g)
     + (alle.length ? `<span class="rn-weine"><span class="lab">Wein</span>${alle.map(n=> such.includes(n) ? `<mark>${n}</mark>` : n).join(", ")}</span>` : "");
 }
 function akaLine(g){
@@ -3897,8 +3939,13 @@ function renderWein(g){
   const obenHtml = zeigeOben ? `<button class="btn-back wein-back-btn" id="wein-back" type="button">${chevL} ${backLabelFor(top)}</button>` : "";
   $("wein-body").innerHTML = `
     <div class="browse-head">${obenHtml}</div>
-    <div class="wein-kopf">${artZeile(g)}<h2 class="wein-name">${g.name}${nameBit(g)}</h2><p class="wein-slogan">${adj}</p>${zusatzZeilen(g)}</div>
+    <div class="wein-kopf">${artZeile(g)}<h2 class="wein-name">${g.name}${nameBit(g)}</h2><p class="wein-slogan">${adj}</p>${rebsortenZeile(g)}${weinKnoepfe(g)}${namensZeile(eigeneHerkunft(g))}</div>
     ${grapeDetail(g, true)}`;
+  $("wein-body").querySelectorAll(".wein-link").forEach(b=> b.addEventListener("click", ()=>{
+    const h = b.dataset.herk;
+    showHerkunftResult(h, Math.max(0, HERKUNFT[h].sorten.indexOf(g.name)), {wein:g.name, y:window.scrollY});
+    showScreen("screen-herkunft");
+  }));
   if(zeigeOben){ const wb=$("wein-back"); if(wb) wb.addEventListener("click", weinZurueck); }
   const master = $("zum-ergebnis"); if(master) master.hidden = !imQuiz;
 }
@@ -4295,6 +4342,12 @@ function buildHerkunft(){
     b.addEventListener("click", ()=> showHerkunftResult(b.dataset.herk, 0)));
   window.scrollTo({top:0});
 }
+function zumPortraet(from){
+  const f = findGrape(from.wein); if(!f) return;
+  state.type = f.type; document.body.dataset.type = f.type;
+  renderWein(f.g); showScreen("screen-wein", true);
+  window.scrollTo({top: from.y || 0, behavior:"auto"});
+}
 function showHerkunftResult(name, idx, from){
   const h = HERKUNFT[name]; if(!h) return;
   idx = idx || 0;
@@ -4308,17 +4361,13 @@ function showHerkunftResult(name, idx, from){
   const sub = h.note
     ? `<p class="hb-arrow">${h.note}</p><p class="hb-arrow">${h.sorten.length>1 ? "<b>Rebsorten:</b> tippe eine an" : herkRebsorten(name)}</p>`
     : `<p class="hb-arrow">${herkRebsorten(name)}</p>`;
-  const sage = NAMENSGESCHICHTE[name];
-  const sageHtml = sage
-    ? `<details class="herk-name"><summary>Woher der Name kommt<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>${sage.map(t=>`<p>${t}</p>`).join("")}</details>`
-    : "";
   const detail = found ? grapeDetail(found.g, true) : `<p class="rb-desc">Sorte nicht gefunden.</p>`;
-  const fromNach = (from === "nachschlagen");
+  const fromNach = (from === "nachschlagen"), vonWein = from && from.wein;
   $("herkunft-body").innerHTML = `
-    <div class="browse-head"><button class="btn-back" id="herk-back2" type="button">${HERK_CHEV} ${fromNach ? "Nachschlagen" : "Herkunft"}</button></div>
-    <div class="herk-banner"><span class="art art-wein">Wein</span><h2 class="hb-name">${name}</h2>${sub}${pick}${sageHtml}</div>
+    <div class="browse-head"><button class="btn-back" id="herk-back2" type="button">${HERK_CHEV} ${fromNach ? "Nachschlagen" : vonWein ? "Zu " + vonWein : "Herkunft"}</button></div>
+    <div class="herk-banner"><span class="art art-wein">Wein</span><h2 class="hb-name">${name}</h2>${sub}${pick}${namensZeile(name)}</div>
     <div class="runner browse-item open"><div class="runner-body">${detail}</div></div>`;
-  $("herk-back2").addEventListener("click", fromNach ? (()=> showScreen("screen-nachschlagen")) : buildHerkunft);
+  $("herk-back2").addEventListener("click", fromNach ? (()=> showScreen("screen-nachschlagen")) : vonWein ? (()=> zumPortraet(from)) : buildHerkunft);
   $("herkunft-body").querySelectorAll(".herk-pick-chip").forEach(b=>
     b.addEventListener("click", ()=> showHerkunftResult(name, +b.dataset.idx, from)));
   window.scrollTo({top:0});
@@ -5545,7 +5594,7 @@ init();
 </script>
 <div class="update" id="update" role="status" hidden><span id="update-text"></span><button type="button" id="update-go">Jetzt laden</button></div>
 <script>
-const APP_VERSION = '5.80';
+const APP_VERSION = '5.81';
 /* Updates: version.json ist die billige Anfrage (rund 20 Byte). Weicht sie ab, bestätigt erst die index.html selbst,
    dass die neue Fassung wirklich ausgeliefert wird. Von allein neu geladen wird nur auf der Startseite und nur einmal
    je Fassung, sonst wären Quiz-Antworten weg. */
