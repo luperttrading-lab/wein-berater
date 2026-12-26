@@ -121,6 +121,17 @@ body::before{
 .gloss-item.open{background:var(--panel-2);margin:0 -13px;padding:0 13px;box-shadow:inset 3px 0 0 var(--accent);}
 .glossar-empty{font-size:13.5px;color:var(--muted-2);text-align:center;padding:24px 0;}
 .rn-syn{display:block;font-size:11.5px;color:var(--accent);font-weight:600;margin-top:2px;}
+.art{display:block;font-family:'Hanken Grotesk',sans-serif;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;line-height:1.2;color:var(--muted);margin-bottom:4px;}
+.art-wein{color:var(--accent);}
+.rn-sorte{display:block;font-size:12.5px;color:var(--text);line-height:1.35;margin-top:3px;}
+.rn-sorte b,.rn-weine b{font-weight:700;}
+.rn-weine{display:block;font-size:12.5px;line-height:1.4;margin-top:6px;color:var(--text);}
+.rn-weine .lab{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line-strong);border-radius:5px;padding:1px 6px;margin-right:7px;vertical-align:1px;}
+.rn-weine mark{background:rgba(226,179,60,.38);color:inherit;border-radius:4px;padding:0 3px;font-weight:700;}
+.wein-kopf .rn-sorte,.wein-kopf .rn-weine,.match-top .rn-sorte,.match-top .rn-weine{font-size:14px;margin-top:9px;}
+.match-top > div:first-child{min-width:0;}
+.lk-main .art{font-size:9.5px;margin-bottom:3px;}
+.herk-banner .hb-arrow b{color:var(--text);}
 .browse-note{font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 2px 10px;}
 .browse-note b{color:var(--text);}
 .browse-andere{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin:18px 2px 8px;}
@@ -302,8 +313,6 @@ body::before{
 .match-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;position:relative;}
 .match-name{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(27px,5.5vw,36px);line-height:1.08;letter-spacing:-.01em;}
 .match-aka{font-size:13px;color:var(--muted-2);margin-top:3px;}
-.wbadge{display:inline-flex;align-items:center;gap:5px;font-family:'Hanken Grotesk',sans-serif;font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:1px;white-space:nowrap;}
-.wbadge .lab{font-size:8.5px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;}
 .pbadge{display:inline-flex;align-items:center;font-family:'Hanken Grotesk',sans-serif;font-size:11px;font-weight:600;color:#3f6f3a;background:rgba(63,111,58,.10);border:1px solid rgba(63,111,58,.30);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:1px;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s;}
 .pbadge::after{content:"ⓘ";margin-left:4px;font-size:10px;opacity:.62;}
 .pbadge:active{background:rgba(63,111,58,.22);border-color:rgba(63,111,58,.55);}
@@ -3796,15 +3805,64 @@ function koerperLabel(k){
   return "sehr kräftig";
 }
 
-function akaBit(g){
-  if(g.akaTyp==='wein') return ` <span class="wbadge"><span class="lab">Wein</span>${g.aka}</span>`;
+/* Rebsorte oder Wein? Die meisten Einträge heißen wie ihre Rebsorte. Hier stehen die übrigen:
+   Einträge, deren Name ein Wein oder Weinstil ist, mit den Rebsorten laut Steckbrief. */
+const WEIN_AUS = {
+  "Syrah Barrique":"Syrah (Shiraz)", "Tempranillo Reserva":"Tempranillo", "Lambrusco Amabile":"Lambrusco",
+  "Dornfelder lieblich":"Dornfelder", "Schwarzriesling lieblich":"Schwarzriesling", "Trollinger lieblich":"Trollinger",
+  "Zweigelt halbtrocken":"Zweigelt", "Riesling trocken":"Riesling", "Riesling lieblich":"Riesling",
+  "Chardonnay Barrique":"Chardonnay", "Gewürztraminer lieblich":"Gewürztraminer",
+  "Picpoul de Pinet":"Piquepoul Blanc", "Vinho Verde":"Loureiro, Arinto",
+  "Provence-Rosé":"Grenache, Cinsault, Syrah, Mourvèdre", "Spätburgunder Rosé":"Spätburgunder (Pinot Noir)",
+  "Tavel":"Grenache-Cuvée mit Cinsault, Mourvèdre, Syrah", "Cerasuolo d'Abruzzo":"Montepulciano",
+  "Negroamaro Rosato":"Negroamaro", "White Zinfandel":"Zinfandel", "Rosé d'Anjou":"Grolleau, Cabernet Franc",
+  "Bandol Rosé":"Mourvèdre, Grenache, Cinsault", "Garnacha Rosado":"Garnacha (Grenache)",
+  "Tempranillo Rosado":"Tempranillo", "Bardolino Chiaretto":"Corvina, Rondinella, Molinara",
+  "Syrah-Rosé":"Syrah (Shiraz)", "Schilcher":"Blauer Wildbacher", "Schillerwein":"meist Trollinger, Riesling",
+  "Badisch Rotgold":"Grauburgunder, Spätburgunder", "Txakoli Rosado":"Hondarrabi Beltza, Hondarrabi Zuri",
+  "Kretzer":"Lagrein", "Portugal-Rosado":"Baga, Rufete, Tinta Barroca, Touriga Franca",
+  "Clairet":"Merlot, Cabernet Sauvignon", "Œil de Perdrix":"Spätburgunder (Pinot Noir)", "Muskat-Rosé":"Roter Muskateller"
+};
+function anzahlText(liste){
+  const w = liste.filter(g=> WEIN_AUS[g.name]).length, r = liste.length - w;
+  return [r ? `${r} Rebsorten` : "", w ? `${w} Weine` : ""].filter(Boolean).join(" und ");
+}
+function artZeile(g){ return WEIN_AUS[g.name] ? `<span class="art art-wein">Wein</span>` : `<span class="art">Rebsorte</span>`; }
+// Zweitname hinter dem Namen; Weinnamen und schon genannte Rebsorten stehen in eigenen Zeilen
+function zweitname(g){
+  if(!g.aka || g.akaTyp) return '';
+  return WEIN_AUS[g.name] ? g.aka.split(" · ").filter(x=> !WEIN_AUS[g.name].includes(x)).join(" · ") : g.aka;
+}
+function nameBit(g){
   if(g.akaTyp==='piwi') return ` <span class="pbadge">${g.aka}</span>`;
-  return g.aka ? ` · ${g.aka}` : '';
+  const z = zweitname(g);
+  return z ? ` · ${z}` : '';
+}
+// Rebsorten hinter einem Herkunftsnamen, z. B. Vinho Verde → Loureiro, Arinto
+function herkRebsorten(h){
+  const aus = HERKUNFT[h].sorten.map(so=> WEIN_AUS[so] || so).join(", ");
+  return `<b>Rebsorte${/,/.test(aus)?"n":""}:</b> ${aus}`;
+}
+// Bekannte Weine aus dieser Rebsorte; treffer = Namen, über die gerade gesucht wurde
+function weinNamen(g){
+  const n = g.akaTyp==='wein' ? [g.aka] : [];
+  if(!WEIN_AUS[g.name]) Object.keys(HERKUNFT).forEach(h=>{
+    const kurz = h.replace(/ \(.*\)$/,"");
+    if(HERKUNFT[h].sorten.includes(g.name) && !n.includes(kurz)) n.push(kurz);
+  });
+  return n;
+}
+function zusatzZeilen(g, treffer){
+  const such = (treffer||[]).map(h=> h.replace(/ \(Bourgogne\)$/,""));
+  const alle = such.concat(weinNamen(g).filter(n=> !such.includes(n)));
+  const aus = WEIN_AUS[g.name];
+  return (aus ? `<span class="rn-sorte"><b>Rebsorte${/,/.test(aus)?"n":""}:</b> ${aus}</span>` : "")
+    + (alle.length ? `<span class="rn-weine"><span class="lab">Wein</span>${alle.map(n=> such.includes(n) ? `<mark>${n}</mark>` : n).join(", ")}</span>` : "");
 }
 function akaLine(g){
-  if(g.akaTyp==='wein') return `<div class="match-aka"><span class="wbadge"><span class="lab">Wein</span>${g.aka}</span></div>`;
   if(g.akaTyp==='piwi') return `<div class="match-aka"><span class="pbadge">${g.aka}</span></div>`;
-  return g.aka ? `<div class="match-aka">${g.aka}</div>` : '';
+  const z = zweitname(g);
+  return z ? `<div class="match-aka">${z}</div>` : '';
 }
 /* ===== Wein-Detailseite — eine kanonische Seite pro Wein =====
    Erreichbar aus der Sortenliste, dem Quiz-Ergebnis und von ähnlichen Weinen.
@@ -3827,7 +3885,7 @@ function renderWein(g){
   const obenHtml = zeigeOben ? `<button class="btn-back wein-back-btn" id="wein-back" type="button">${chevL} ${backLabelFor(top)}</button>` : "";
   $("wein-body").innerHTML = `
     <div class="browse-head">${obenHtml}</div>
-    <div class="wein-kopf"><h2 class="wein-name">${g.name}${akaBit(g)}</h2><p class="wein-slogan">${adj}</p></div>
+    <div class="wein-kopf">${artZeile(g)}<h2 class="wein-name">${g.name}${nameBit(g)}</h2><p class="wein-slogan">${adj}</p>${zusatzZeilen(g)}</div>
     ${grapeDetail(g, true)}`;
   if(zeigeOben){ const wb=$("wein-back"); if(wb) wb.addEventListener("click", weinZurueck); }
   const master = $("zum-ergebnis"); if(master) master.hidden = !imQuiz;
@@ -3922,15 +3980,15 @@ function startSuche(){
       if(!nameMatch && !akaMatch && !sm) return;
       const synHit = (!nameMatch && !akaMatch && sm) ? sm : "";
       const adj = (g.tag||"").split(" — ")[0];
-      const synLine = synHit ? `<span class="rn-syn">↳ ${synHit}</span>` : "";
+      const synLine = synHit ? `<span class="rn-syn">anderer Name: ${synHit}</span>` : "";
       rows.push(`<div class="runner start-item" data-name="${g.name}" data-type="${type}">
         <button class="runner-head" type="button">
-          <span class="runner-main"><span class="rn">${g.name}${akaBit(g)}</span><span class="rt">${adj}</span>${synLine}</span>
+          <span class="runner-main">${artZeile(g)}<span class="rn">${g.name}${nameBit(g)}</span><span class="rt">${adj}</span>${synLine}${zusatzZeilen(g)}</span>
           <span class="start-farbe farbe-${type}">${COL[type]}</span>
           ${chev}
         </button>
       </div>`);
-      rowsC.push(`<button class="lk-row lk-grape" type="button" data-name="${g.name}" data-type="${type}"><span class="lk-main"><span class="lk-name">${g.name}${akaBit(g)}</span>${synLine}</span><span class="start-farbe farbe-${type}">${COL[type]}</span></button>`);
+      rowsC.push(`<button class="lk-row lk-grape" type="button" data-name="${g.name}" data-type="${type}"><span class="lk-main">${artZeile(g)}<span class="lk-name">${g.name}${nameBit(g)}</span>${synLine}${WEIN_AUS[g.name]?`<span class="lk-sub"><b>Rebsorte${/,/.test(WEIN_AUS[g.name])?"n":""}:</b> ${WEIN_AUS[g.name]}</span>`:""}</span><span class="start-farbe farbe-${type}">${COL[type]}</span></button>`);
     });
   });
   // ─── Herkunft durchsuchen (Gebietsname) ───
@@ -3940,12 +3998,12 @@ function startSuche(){
     const hd = HERKUNFT[h];
     herkRows.push(`<div class="runner start-item lookup-herk" data-herk="${h}">
         <button class="runner-head" type="button">
-          <span class="runner-main"><span class="rn">${h}</span><span class="rt">${hd.sorten.join(", ")}</span></span>
+          <span class="runner-main"><span class="art art-wein">Wein</span><span class="rn">${h}</span><span class="rn-sorte">${herkRebsorten(h)}</span></span>
           <span class="lookup-land">${hd.land}</span>
           ${chev}
         </button>
       </div>`);
-    herkRowsC.push(`<button class="lk-row lk-herk" type="button" data-herk="${h}"><span class="lk-main"><span class="lk-name">${h}</span><span class="lk-sub">${hd.sorten.join(", ")}</span></span><span class="lookup-land">${hd.land}</span></button>`);
+    herkRowsC.push(`<button class="lk-row lk-herk" type="button" data-herk="${h}"><span class="lk-main"><span class="art art-wein">Wein</span><span class="lk-name">${h}</span><span class="lk-sub">${herkRebsorten(h)}</span></span><span class="lookup-land">${hd.land}</span></button>`);
   });
   // ─── Fachbegriffe durchsuchen — Name + Erklärtext ───
   const glossName = [], glossText = [];
@@ -3970,7 +4028,7 @@ function startSuche(){
         }
       });
     });
-    Object.keys(HERKUNFT).forEach(h=>{ if(synNorm(h).startsWith(qn) && !seen.has("h:"+h)){ seen.add("h:"+h); sg.push(`<button class="lk-row sg-herk" type="button" data-herk="${h}"><span class="lk-main"><span class="lk-name">${h}</span></span><span class="lookup-land">${HERKUNFT[h].land}</span></button>`); } });
+    Object.keys(HERKUNFT).forEach(h=>{ if(synNorm(h).startsWith(qn) && !seen.has("h:"+h)){ seen.add("h:"+h); sg.push(`<button class="lk-row sg-herk" type="button" data-herk="${h}"><span class="lk-main"><span class="lk-name">${h}</span><span class="lk-sub">${herkRebsorten(h)}</span></span><span class="lookup-land">${HERKUNFT[h].land}</span></button>`); } });
     GLOSSAR.forEach(e=>{ if(synNorm(e.t).startsWith(qn) && !seen.has("t:"+e.t)){ seen.add("t:"+e.t); sg.push(`<button class="lk-row sg-gloss" type="button" data-term="${e.t}"><span class="lk-main"><span class="lk-name">${e.t}</span></span><span class="lk-tag">Begriff</span></button>`); } });
     if(sg.length) suggHtml = sg.slice(0,MAXSG).join("");
   }
@@ -3987,7 +4045,7 @@ function startSuche(){
   const C = lookupCompact;
   const glC = e=> `<button class="lk-row lk-gloss" type="button" data-term="${e.t}"><span class="lk-main"><span class="lk-name">${e.t}</span></span><span class="lk-tag">Begriff</span></button>`;
   const sections = [];
-  if(rows.length) sections.push(`<div class="lookup-cat">Rebsorten</div>` + (C?`<div class="gloss-box">`+rowsC.join("")+`</div>`:rows.join("")));
+  if(rows.length) sections.push(`<div class="lookup-cat">Rebsorten und Weine</div>` + (C?`<div class="gloss-box">`+rowsC.join("")+`</div>`:rows.join("")));
   if(infoRows.length) sections.push(`<div class="lookup-cat">Andere Namen</div>` + (C?`<div class="gloss-box">`+infoRowsC.join("")+`</div>`:infoRows.join("")));
   if(glossName.length || glossText.length){
     let gh = `<div class="lookup-cat">Fachbegriffe</div>`;
@@ -4133,19 +4191,20 @@ function browseFilter(){
   const treffer = g=>{
     if(!qn) return "";
     if(synNorm(g.name).includes(qn) || (g.aka && synNorm(g.aka).includes(qn))) return "";
+    if(etikett.je[g.name]) return "";
     const sm = (SYN[g.name]||[]).find(s=> synNorm(s).includes(qn));
-    if(sm) return sm;
-    return etikett.je[g.name] ? etikettText(etikett.je[g.name]) : null;
+    return sm || null;
   };
+  const weinTreffer = g=> etikett.je[g.name] ? etikett.je[g.name].namen.filter(n=> n!==g.name) : [];
   const rows = [];
   grapes.forEach(g=>{
     const synHit = treffer(g);
     if(synHit === null) return;
     const adj = (g.tag||"").split(" — ")[0];
-    const synLine = synHit ? `<span class="rn-syn">↳ ${synHit}</span>` : "";
+    const synLine = (synHit ? `<span class="rn-syn">anderer Name: ${synHit}</span>` : "") + zusatzZeilen(g, weinTreffer(g));
     rows.push(`<div class="runner browse-item" data-name="${g.name}">
       <button class="runner-head" type="button">
-        <span class="runner-main"><span class="rn">${g.name}${akaBit(g)}</span><span class="rt">${adj}</span>${synLine}</span>
+        <span class="runner-main">${artZeile(g)}<span class="rn">${g.name}${nameBit(g)}</span><span class="rt">${adj}</span>${synLine}</span>
         <span class="koerper-badge">${axisBadge(ax, g.p[ax]||0)}</span>
         <svg class="runner-chev nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
       </button>
@@ -4162,7 +4221,7 @@ function browseFilter(){
       const weg = treffer(g);
       return `<div class="runner browse-item andere-farbe" data-name="${g.name}">
       <button class="runner-head" type="button">
-        <span class="runner-main"><span class="rn">${g.name}${akaBit(g)}</span><span class="rt">${(g.tag||"").split(" — ")[0]}</span>${weg ? `<span class="rn-syn">↳ ${weg}</span>` : ""}</span>
+        <span class="runner-main">${artZeile(g)}<span class="rn">${g.name}${nameBit(g)}</span><span class="rt">${(g.tag||"").split(" — ")[0]}</span>${weg ? `<span class="rn-syn">anderer Name: ${weg}</span>` : ""}${zusatzZeilen(g, weinTreffer(g))}</span>
         <span class="start-farbe farbe-${t}">${FARBE[t]}</span>
         <svg class="runner-chev nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
       </button>
@@ -4190,7 +4249,7 @@ function renderBrowse(){
     <div class="browse-head"><button class="btn-back" id="browse-back" type="button">${chevL} Weinfarbe</button></div>
     <div class="choose-label">${block.label} · Stöbern</div>
     <h2 class="q-title">Sortenübersicht</h2>
-    <p class="q-hint">${block.grapes.length} Sorten — sortiert nach ${AX_LABELS[type][ax]}. Tippe auf eine Sorte für die Details.</p>
+    <p class="q-hint">${anzahlText(block.grapes)} — sortiert nach ${AX_LABELS[type][ax]}. Tippe auf einen Eintrag für die Details.</p>
     <div class="glossar-search">${searchIcon}<input id="browse-filter" type="search" inputmode="search" autocomplete="off" placeholder="Rebsorte oder Name auf der Flasche …" aria-label="Rebsorte oder Name auf der Flasche suchen"></div>
     <div class="sort-chips">${chips}</div>
     <button class="sort-btn" id="sort-btn" type="button">${sortLabel}</button>
@@ -4235,13 +4294,13 @@ function showHerkunftResult(name, idx, from){
     ? `<div class="herk-pick">${h.sorten.map((so,i)=>`<button class="herk-pick-chip ${i===idx?"active":""}" type="button" data-idx="${i}">${so}</button>`).join("")}</div>`
     : "";
   const sub = h.note
-    ? `<p class="hb-arrow">${h.note}</p>`
-    : `<p class="hb-arrow">Rebsorte: <strong>${sorteName}</strong></p>`;
+    ? `<p class="hb-arrow">${h.note}</p><p class="hb-arrow">${h.sorten.length>1 ? "<b>Rebsorten:</b> tippe eine an" : herkRebsorten(name)}</p>`
+    : `<p class="hb-arrow">${herkRebsorten(name)}</p>`;
   const detail = found ? grapeDetail(found.g, true) : `<p class="rb-desc">Sorte nicht gefunden.</p>`;
   const fromNach = (from === "nachschlagen");
   $("herkunft-body").innerHTML = `
     <div class="browse-head"><button class="btn-back" id="herk-back2" type="button">${HERK_CHEV} ${fromNach ? "Nachschlagen" : "Herkunft"}</button></div>
-    <div class="herk-banner"><h2 class="hb-name">${name}</h2>${sub}${pick}</div>
+    <div class="herk-banner"><span class="art art-wein">Wein</span><h2 class="hb-name">${name}</h2>${sub}${pick}</div>
     <div class="runner browse-item open"><div class="runner-body">${detail}</div></div>`;
   $("herk-back2").addEventListener("click", fromNach ? (()=> showScreen("screen-nachschlagen")) : buildHerkunft);
   $("herkunft-body").querySelectorAll(".herk-pick-chip").forEach(b=>
@@ -5226,8 +5285,8 @@ function renderResults(forceName){
       <button class="runner-head" type="button">
         <span class="runner-rank">${rankLabel}</span>
         <span class="runner-main">
-          <span class="rn">${r.g.name}${akaBit(r.g)}</span>
-          <span class="rt">${r.g.tag}</span>
+          ${artZeile(r.g)}<span class="rn">${r.g.name}${nameBit(r.g)}</span>
+          <span class="rt">${r.g.tag}</span>${zusatzZeilen(r.g)}
         </span>
         <span class="runner-pct">${r.match}%</span>
         <svg class="runner-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -5277,8 +5336,8 @@ function renderResults(forceName){
     <div class="hero-match">
       <div class="match-top">
         <div>
-          <div class="match-name">${top.g.name}</div>
-          ${akaLine(top.g)}
+          ${artZeile(top.g)}<div class="match-name">${top.g.name}</div>
+          ${akaLine(top.g)}${zusatzZeilen(top.g)}
         </div>
         <div class="match-pct"><div class="num" id="pct-top">0%</div><div class="lab">Übereinstimmung</div></div>
       </div>
